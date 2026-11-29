@@ -32,10 +32,29 @@ def generate_launch_description():
         )
     )
 
+
+#    qbot_platform_to_lidar_tf_node = Node(
+#            package='qbot_hardware',
+#            executable='fixed_lidar_frame',
+#            name='fixed_lidar_frame')
+# Use a static transform publisher instead:
     qbot_platform_to_lidar_tf_node = Node(
-            package='qbot_hardware',
-            executable='fixed_lidar_frame',
-            name='fixed_lidar_frame')
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='static_lidar_tf',
+        arguments=['--x', '0.22',  # measured from on-the-spot turns 2026-11-25
+                   '--y', '0.0', '--z', '0.2',
+                   '--roll', '0.0', '--pitch', '0.0', '--yaw', '1.57',
+                   '--frame-id', 'base_link', '--child-frame-id', 'base_scan'])
+
+
+    # IMU frame: Cartographer requires it to coincide with the tracking frame (base_link).
+    # The IMU reads +g on z at rest, so identity rotation; zero translation.
+    qbot_platform_to_imu_tf_node = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='static_imu_tf',
+        arguments=['--frame-id', 'base_link', '--child-frame-id', 'imu'])
 
     configuration_basename_la = DeclareLaunchArgument(
             'configuration_basename',
@@ -57,13 +76,23 @@ def generate_launch_description():
             default_value='1.0',
             description='Publishing period')
 
+   # cartographer_node = Node(
+   #         package='cartographer_ros',
+   #         executable='cartographer_node',
+   #         output='screen',
+   #         parameters=[{'use_sim_time': use_sim}],
+   #         arguments=['-configuration_directory', cartographer_config_dir,
+   #                    '-configuration_basename', configuration_basename])
+
     cartographer_node = Node(
             package='cartographer_ros',
             executable='cartographer_node',
             output='screen',
             parameters=[{'use_sim_time': use_sim}],
             arguments=['-configuration_directory', cartographer_config_dir,
-                       '-configuration_basename', configuration_basename])
+                       '-configuration_basename', configuration_basename],
+            remappings=[('odom', '/qbot_platform_odometry'),
+                        ('imu', '/qbot_imu')])
 
     cartographer_occupancy_grid_node = Node(
             package='cartographer_ros',
@@ -81,4 +110,5 @@ def generate_launch_description():
         cartographer_node,
         cartographer_occupancy_grid_node,
         qbot_platform_to_lidar_tf_node,
+        qbot_platform_to_imu_tf_node,
     ])

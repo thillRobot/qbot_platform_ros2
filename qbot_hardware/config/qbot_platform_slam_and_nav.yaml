@@ -99,7 +99,9 @@ controller_server:
       yaw_goal_tolerance: 0.25
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
-      time_steps: 75
+      # Look 4 s ahead (40 x 0.1 s), about 0.7 m at full speed. This must stay
+      # well inside the local costmap: MPPI treats points outside it as collisions.
+      time_steps: 40
       model_dt: 0.1
       batch_size: 100
       vx_std: 0.2
@@ -123,9 +125,22 @@ controller_server:
       AckermannConstraints:
         min_turning_r: 0.01
       critics: [
-        "ConstraintCritic", "GoalCritic",
+        "ConstraintCritic", "ObstaclesCritic", "GoalCritic",
         "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic",
         "PathAngleCritic", "PreferForwardCritic"]
+      # ObstaclesCritic: steers the robot away from obstacles in the local
+      # costmap. Without it the controller ignores obstacles completely.
+      ObstaclesCritic:
+        enabled: true
+        cost_power: 1
+        repulsion_weight: 1.5
+        critical_weight: 20.0
+        consider_footprint: false
+        collision_cost: 10000.0
+        collision_margin_distance: 0.1
+        near_goal_distance: 0.5
+        inflation_radius: 0.55     # keep equal to the costmaps' inflation_radius
+        cost_scaling_factor: 3.0   # keep equal to the costmaps' cost_scaling_factor
       ConstraintCritic:
         enabled: true
         cost_power: 1
@@ -183,15 +198,17 @@ local_costmap:
       robot_base_frame: base_link
       use_sim_time: True
       rolling_window: true
-      width: 3
-      height: 3
+      # 5 m x 5 m around the robot (2.5 m each way), larger than the
+      # controller's look-ahead.
+      width: 5
+      height: 5
       resolution: 0.05
       robot_radius: 0.3
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.1
+        inflation_radius: 0.55   # must be larger than robot_radius (0.3 m)
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -248,8 +265,8 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 1.0
-        inflation_radius: 0.1
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.55   # must be larger than robot_radius (0.3 m)
       always_send_full_costmap: True
 
 map_saver:

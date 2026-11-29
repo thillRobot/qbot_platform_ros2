@@ -235,8 +235,8 @@ private:
 
             /* Speed Feedback message */
             auto speed_feeback = geometry_msgs::msg::TwistStamped();
-            double vR = receive_buffer[2] * wheelRadius;
-            double vL = receive_buffer[3] * wheelRadius;
+            double vR = receive_buffer[3] * wheelRadius;  // indices swapped: [2] is the left wheel
+            double vL = receive_buffer[2] * wheelRadius;
 
             speed_feeback.header.stamp = receive_time;
             speed_feeback.header.frame_id = "base_link";

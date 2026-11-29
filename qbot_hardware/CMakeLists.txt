@@ -91,6 +91,10 @@ install(TARGETS fixed_lidar_frame
 install(PROGRAMS scripts/qlabs_setup.py
   DESTINATION lib/${PROJECT_NAME})
 
+# Publishes odom -> base_link from wheel odometry (used by the map localization launch)
+install(PROGRAMS scripts/odom_to_tf.py
+  DESTINATION lib/${PROJECT_NAME})
+
 # Install launch files
 install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}/
@@ -98,6 +102,11 @@ install(DIRECTORY launch
 
 # Install RT models needed for the QBotPlatformInterface node
 install(DIRECTORY rt_models
+  DESTINATION share/${PROJECT_NAME}/
+)
+
+# Install saved maps (loaded by qbot_platform_map_localization_launch.py)
+install(DIRECTORY maps
   DESTINATION share/${PROJECT_NAME}/
 )
 

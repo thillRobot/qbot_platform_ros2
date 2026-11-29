@@ -8,9 +8,9 @@ options = {
   tracking_frame = "base_link",
   published_frame = "base_link",
   odom_frame = "odom",
-  provide_odom_frame = true,
+  provide_odom_frame = false,
   publish_frame_projected_to_2d = false,
-  use_odometry = false,
+  use_odometry = true,
   use_nav_sat = false,
   use_landmarks = false,
   num_laser_scans = 1,
@@ -35,13 +35,13 @@ MAP_BUILDER.num_background_threads = 1
 TRAJECTORY_BUILDER_2D.min_range = 0.12
 TRAJECTORY_BUILDER_2D.max_range = 3.5
 TRAJECTORY_BUILDER_2D.missing_data_ray_length = 2
-TRAJECTORY_BUILDER_2D.use_imu_data = false
+TRAJECTORY_BUILDER_2D.use_imu_data = true  -- /qbot_imu, frame imu (static TF from base_link)
 TRAJECTORY_BUILDER_2D.max_range = 6
 TRAJECTORY_BUILDER_2D.num_accumulated_range_data = 1
 TRAJECTORY_BUILDER_2D.adaptive_voxel_filter.max_range = 6
 TRAJECTORY_BUILDER_2D.loop_closure_adaptive_voxel_filter.max_range = 6
 
-TRAJECTORY_BUILDER_2D.submaps.num_range_data = 1
+TRAJECTORY_BUILDER_2D.submaps.num_range_data = 35  -- was 1 (new submap every scan)
 
 TRAJECTORY_BUILDER_2D.ceres_scan_matcher.occupied_space_weight = 1
 TRAJECTORY_BUILDER_2D.ceres_scan_matcher.ceres_solver_options.num_threads = 1
