@@ -95,6 +95,10 @@ install(PROGRAMS scripts/qlabs_setup.py
 install(PROGRAMS scripts/odom_to_tf.py
   DESTINATION lib/${PROJECT_NAME})
 
+# Keyboard driving at slow, mapping-friendly speeds
+install(PROGRAMS scripts/qbot_teleop_keyboard.py
+  DESTINATION lib/${PROJECT_NAME})
+
 # Install launch files
 install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}/
