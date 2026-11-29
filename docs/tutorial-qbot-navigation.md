@@ -40,7 +40,7 @@ Open a new terminal (or tmux window) on the robot, and start a keyboard node to 
   ros2 run qbot_hardware qbot_teleop_keyboard.py
 ```
 
-Use the `i`, `j`, `l` and `,` keys to drive forward, turn left, turn right and reverse. The robot keeps moving until another key is pressed. Use the `k` key to stop, and `q` to quit. The default speeds (0.2 m/s and 0.4 rad/s) are slow enough to make a good map.
+This is the standard `teleop_twist_keyboard` with slower default speeds (0.2 m/s and 0.4 rad/s instead of 0.5 m/s and 1.0 rad/s), which are slow enough to make a good map. The keys are the same: `i`, `j`, `l` and `,` drive forward, turn left, turn right and reverse, `u`, `o`, `m` and `.` drive in an arc, and `k` stops. `q`/`z` raise or lower both speeds by 10%, `w`/`x` only the forward speed, and `e`/`c` only the turning speed.
 
 Drive slowly along the walls of the room. Fast turns make the walls in the map shift. Finish near the starting point so that the map closes up.
 
@@ -58,7 +58,7 @@ Open `my_map.yaml` and change the line `free_thresh: 0.25` to `free_thresh: 0.19
   nano ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map.yaml
 ```
 
-Stop the keyboard node with `q`, and stop Cartographer with `Ctrl+C`.
+Stop the keyboard node and Cartographer with `Ctrl+C`.
 
 ### Part 2 - Navigation with generated map
 

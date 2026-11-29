@@ -1,81 +1,200 @@
 #!/usr/bin/env python3
-"""Drive the QBot with the keyboard, at speeds that are safe for mapping.
+# Copyright 2011 Brown University Robotics.
+# Copyright 2017 Open Source Robotics Foundation, Inc.
+# All rights reserved.
+#
+# Software License Agreement (BSD License 2.0)
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+#  * Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+#  * Redistributions in binary form must reproduce the above
+#    copyright notice, this list of conditions and the following
+#    disclaimer in the documentation and/or other materials provided
+#    with the distribution.
+#  * Neither the name of the Willow Garage nor the names of its
+#    contributors may be used to endorse or promote products derived
+#    from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+# FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+# COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+# INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+# BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+# LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+# LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+# ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+# POSSIBILITY OF SUCH DAMAGE.
 
-Keys (same layout as teleop_twist_keyboard):
-        i
-    j   k   l        i = forward    , = backward
-        ,            j = turn left  l = turn right
-                     k = stop       q = quit
-
-The robot keeps doing the last command until another key is pressed.
-
-Run:
-  ros2 run qbot_hardware qbot_teleop_keyboard.py
-Change the speeds (m/s and rad/s):
-  ros2 run qbot_hardware qbot_teleop_keyboard.py --ros-args -p speed:=0.15 -p turn:=0.3
-"""
-import select
 import sys
-import termios
-import tty
 
+import geometry_msgs.msg
 import rclpy
-from rclpy.signals import SignalHandlerOptions
-from geometry_msgs.msg import Twist
 
-# For each key: (forward speed direction, turning direction)
-KEYS = {
-    'i': (1, 0),    # forward
-    ',': (-1, 0),   # backward
-    'j': (0, 1),    # turn left
-    'l': (0, -1),   # turn right
-    'k': (0, 0),    # stop
+if sys.platform == 'win32':
+    import msvcrt
+else:
+    import termios
+    import tty
+
+
+msg = """
+This node takes keypresses from the keyboard and publishes them
+as Twist messages. It works best with a US keyboard layout.
+---------------------------
+Moving around:
+   u    i    o
+   j    k    l
+   m    ,    .
+
+For Holonomic mode (strafing), hold down the shift key:
+---------------------------
+   U    I    O
+   J    K    L
+   M    <    >
+
+t : up (+z)
+b : down (-z)
+
+anything else : stop
+
+q/z : increase/decrease max speeds by 10%
+w/x : increase/decrease only linear speed by 10%
+e/c : increase/decrease only angular speed by 10%
+
+CTRL-C to quit
+"""
+
+moveBindings = {
+    'i': (1, 0, 0, 0),
+    'o': (1, 0, 0, -1),
+    'j': (0, 0, 0, 1),
+    'l': (0, 0, 0, -1),
+    'u': (1, 0, 0, 1),
+    ',': (-1, 0, 0, 0),
+    '.': (-1, 0, 0, 1),
+    'm': (-1, 0, 0, -1),
+    'O': (1, -1, 0, 0),
+    'I': (1, 0, 0, 0),
+    'J': (0, 1, 0, 0),
+    'L': (0, -1, 0, 0),
+    'U': (1, 1, 0, 0),
+    '<': (-1, 0, 0, 0),
+    '>': (-1, -1, 0, 0),
+    'M': (-1, 1, 0, 0),
+    't': (0, 0, 1, 0),
+    'b': (0, 0, -1, 0),
+}
+
+speedBindings = {
+    'q': (1.1, 1.1),
+    'z': (.9, .9),
+    'w': (1.1, 1),
+    'x': (.9, 1),
+    'e': (1, 1.1),
+    'c': (1, .9),
 }
 
 
-def get_key(timeout):
-    """Return the key pressed within 'timeout' seconds, or '' if none."""
-    ready, _, _ = select.select([sys.stdin], [], [], timeout)
-    return sys.stdin.read(1) if ready else ''
+def getKey(settings):
+    if sys.platform == 'win32':
+        # getwch() returns a string on Windows
+        key = msvcrt.getwch()
+    else:
+        tty.setraw(sys.stdin.fileno())
+        # sys.stdin.read() returns a string on Linux
+        key = sys.stdin.read(1)
+        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
+    return key
+
+
+def saveTerminalSettings():
+    if sys.platform == 'win32':
+        return None
+    return termios.tcgetattr(sys.stdin)
+
+
+def restoreTerminalSettings(old_settings):
+    if sys.platform == 'win32':
+        return
+    termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
+
+
+def vels(speed, turn):
+    return 'currently:\tspeed %s\tturn %s ' % (speed, turn)
 
 
 def main():
-    # Let this program handle Ctrl+C itself, so it can still send a
-    # stop command to the robot before shutting down.
-    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-    node = rclpy.create_node('qbot_teleop_keyboard')
-    pub = node.create_publisher(Twist, 'cmd_vel', 10)
+    settings = saveTerminalSettings()
 
-    # Speeds, which can be changed with --ros-args -p speed:=... -p turn:=...
-    speed = node.declare_parameter('speed', 0.2).value   # forward speed (m/s)
-    turn = node.declare_parameter('turn', 0.4).value     # turning speed (rad/s)
+    rclpy.init()
 
-    print(__doc__.split('The robot')[0])
-    print(f'speed {speed} m/s, turn {turn} rad/s')
+    node = rclpy.create_node('teleop_twist_keyboard')
+    pub = node.create_publisher(geometry_msgs.msg.Twist, 'cmd_vel', 10)
 
-    # Read single key presses without waiting for Enter.
-    old_settings = termios.tcgetattr(sys.stdin)
-    tty.setcbreak(sys.stdin.fileno())
+    speed = 0.2  # QBot: slower default (stock teleop_twist_keyboard uses 0.5)
+    turn = 0.4  # QBot: slower default (stock teleop_twist_keyboard uses 1.0)
+    x = 0.0
+    y = 0.0
+    z = 0.0
+    th = 0.0
+    status = 0.0
 
-    cmd = Twist()
     try:
-        while rclpy.ok():
-            key = get_key(0.1)       # wait up to 0.1 s for a key
-            if key == 'q' or key == '\x03':   # q or Ctrl+C
-                break
-            if key in KEYS:
-                forward, turning = KEYS[key]
-                cmd.linear.x = forward * speed
-                cmd.angular.z = turning * turn
-            pub.publish(cmd)         # send the command 10 times per second
-    except KeyboardInterrupt:        # Ctrl+C
-        pass
+        print(msg)
+        print(vels(speed, turn))
+        while True:
+            key = getKey(settings)
+            if key in moveBindings.keys():
+                x = moveBindings[key][0]
+                y = moveBindings[key][1]
+                z = moveBindings[key][2]
+                th = moveBindings[key][3]
+            elif key in speedBindings.keys():
+                speed = speed * speedBindings[key][0]
+                turn = turn * speedBindings[key][1]
+
+                print(vels(speed, turn))
+                if (status == 14):
+                    print(msg)
+                status = (status + 1) % 15
+            else:
+                x = 0.0
+                y = 0.0
+                z = 0.0
+                th = 0.0
+                if (key == '\x03'):
+                    break
+
+            twist = geometry_msgs.msg.Twist()
+            twist.linear.x = x * speed
+            twist.linear.y = y * speed
+            twist.linear.z = z * speed
+            twist.angular.x = 0.0
+            twist.angular.y = 0.0
+            twist.angular.z = th * turn
+            pub.publish(twist)
+
+    except Exception as e:
+        print(e)
+
     finally:
-        # Always stop the robot and restore the terminal when leaving.
-        pub.publish(Twist())
-        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
-        node.destroy_node()
-        rclpy.shutdown()
+        twist = geometry_msgs.msg.Twist()
+        twist.linear.x = 0.0
+        twist.linear.y = 0.0
+        twist.linear.z = 0.0
+        twist.angular.x = 0.0
+        twist.angular.y = 0.0
+        twist.angular.z = 0.0
+        pub.publish(twist)
+
+        restoreTerminalSettings(settings)
 
 
 if __name__ == '__main__':
