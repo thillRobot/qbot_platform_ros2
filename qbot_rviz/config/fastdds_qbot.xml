@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Fast DDS profile for a PC or VM that talks to a QBot over the lab Wi-Fi.
+     The Wi-Fi blocks multicast, so ROS 2 cannot find the robot by itself.
+     Put the robot's IP address in the second locator below; the robot does
+     not need this PC's address. 239.255.0.1 keeps normal discovery on this PC.
+     maxMessageSize keeps packets small so large messages (like /map) survive
+     the Wi-Fi. -->
+<profiles xmlns="http://eprosima.com">
+    <transport_descriptors>
+        <transport_descriptor>
+            <transport_id>CustomUdpTransport</transport_id>
+            <type>UDPv4</type>
+            <maxInitialPeersRange>32</maxInitialPeersRange>
+            <maxMessageSize>1400</maxMessageSize>
+        </transport_descriptor>
+    </transport_descriptors>
+    <participant profile_name="participant_profile" is_default_profile="true">
+        <rtps>
+            <useBuiltinTransports>false</useBuiltinTransports>
+            <userTransports>
+                <transport_id>CustomUdpTransport</transport_id>
+            </userTransports>
+            <builtin>
+                <initialPeersList>
+                    <locator><udpv4><address>239.255.0.1</address></udpv4></locator>
+                    <locator><udpv4><address>ROBOT_IP</address></udpv4></locator>
+                </initialPeersList>
+            </builtin>
+        </rtps>
+    </participant>
+</profiles>

@@ -6,8 +6,8 @@ project(qbot_rviz)
 # Quanser libraries that are only on the robot).
 find_package(ament_cmake REQUIRED)
 
-# Install the RViz config and launch file so ros2 launch can find them.
-install(DIRECTORY launch rviz
+# Install the RViz config, launch file and Fast DDS profile template.
+install(DIRECTORY launch rviz config
   DESTINATION share/${PROJECT_NAME}/
 )
 
