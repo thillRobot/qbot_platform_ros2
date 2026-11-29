@@ -16,6 +16,28 @@ Each step uses a terminal on the robot. Connect to the robot from the lab PC wit
 
 Stop every ROS program with `Ctrl+C`. Do not use `Ctrl+Z`. It only pauses the program, and a paused driver keeps the next launch from starting.
 
+RViz runs on the lab PC. Before the first time, clone the repository into the lab PC's workspace and build the `qbot_rviz` package, which holds the RViz layout for the QBot. Only `qbot_rviz` is built on the PC, because the other packages need libraries that are only on the robot.
+
+```
+  cd ~/ros2_ws/src
+```
+
+```
+  git clone https://github.com/thillRobot/qbot_platform_ros2.git
+```
+
+```
+  cd ~/ros2_ws
+```
+
+```
+  colcon build --packages-select qbot_rviz
+```
+
+```
+  source ~/ros2_ws/install/setup.bash
+```
+
 ### Part 1 - Map generation with Cartographer SLAM
 
 Start the robot driver, the lidar and Cartographer SLAM.
@@ -29,10 +51,10 @@ The robot's position when this command starts becomes the origin (0, 0) of the m
 On the lab PC, open RViz to watch the map being built.
 
 ```
-  rviz2
+  ros2 launch qbot_rviz qbot_rviz_launch.py
 ```
 
-Set the Fixed Frame to `map`. Add a Map display on the `/map` topic and a LaserScan display on the `/scan` topic. If the laser scan does not appear, expand the LaserScan display, then Topic, and set the Reliability Policy to Best Effort and the Durability Policy to Volatile.
+The QBot layout opens with the Fixed Frame set to `map`, and Map (`/map`), LaserScan (`/scan`) and TF displays already set up. The map grows as the robot drives.
 
 Open a new terminal (or tmux window) on the robot, and start a keyboard node to drive the robot.
 
@@ -47,16 +69,12 @@ Drive slowly along the walls of the room. Fast turns make the walls in the map s
 When the map looks complete in RViz, stop the robot with the `k` key. Open another terminal on the robot and save the map. Leave Cartographer running while the map is saved.
 
 ```
-  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map
+  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map --occ 0.65 --free 0.19
 ```
 
-The map is now saved as two files in the `qbot_hardware/maps` folder. `my_map.pgm` is an image of the map, and `my_map.yaml` describes the map's resolution and origin.
+The map is now saved as two files in the `qbot_hardware/maps` folder. `my_map.pgm` is an image of the map, and `my_map.yaml` describes the map's resolution, origin and thresholds.
 
-Open `my_map.yaml` and change the line `free_thresh: 0.25` to `free_thresh: 0.19`. With 0.25, the unexplored (grey) parts of the map are loaded as free space.
-
-```
-  nano ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map.yaml
-```
+The `--occ` and `--free` arguments set the thresholds used to save the map, and they are written into `my_map.yaml` so the map loads the same way. Cells above `--occ` are saved as occupied (black), cells below `--free` as free (white), and the rest as unknown (grey). Keep `--free` below 0.196. With the default of 0.25, the unexplored (grey) parts of the map are loaded as free space.
 
 Stop the keyboard node and Cartographer with `Ctrl+C`.
 
@@ -70,13 +88,13 @@ Start the robot driver, the lidar, the saved map, AMCL localization and Nav2 nav
 
 The robot will move by itself in this part. Keep the area clear, and stay close to the robot. To stop the robot at any time, press `Ctrl+C` in the terminal running this launch file.
 
-On the lab PC, open RViz.
+On the lab PC, open RViz with the QBot layout.
 
 ```
-  rviz2
+  ros2 launch qbot_rviz qbot_rviz_launch.py
 ```
 
-Set the Fixed Frame to `map`. Add a Map display on the `/map` topic. The map is only sent once when the launch starts, so expand the Map display, then Topic, and set the Durability Policy to Transient Local. The saved map should now appear. Add a LaserScan display on the `/scan` topic with the Reliability Policy set to Best Effort.
+The saved map and the laser scan should appear. The map is only sent once, when the launch starts, so the Map display's Durability Policy is set to Transient Local in this layout. With Volatile, RViz shows "No map received".
 
 Use the 2D Pose Estimate button at the top of RViz to show the robot where it is on the map. Click the robot's position on the map, and drag in the direction the robot is facing. The laser scan should now line up with the walls of the map. If the scan does not move after a 2D Pose Estimate, click it again.
 
@@ -127,7 +145,7 @@ The node prints each goal as it is sent, and "Reached goal" as each one is reach
 ```
 
 ```
-  rviz2
+  ros2 launch qbot_rviz qbot_rviz_launch.py
 ```
 
 ```
@@ -135,7 +153,7 @@ The node prints each goal as it is sent, and "Reached goal" as each one is reach
 ```
 
 ```
-  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map
+  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map --occ 0.65 --free 0.19
 ```
 
 ```
