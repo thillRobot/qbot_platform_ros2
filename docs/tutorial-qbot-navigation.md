@@ -6,7 +6,7 @@ ROS Assignment N - Complete Tutorial N: QBot Platform Mapping and Navigation
 
 ## Tutorial
 
-Follow the steps below to build a map of the room with the QBot Platform using Cartographer SLAM, then use the saved map to localize and navigate the robot with Nav2.
+Follow the steps below to build a map of the room with the QBot Platform using Cartographer SLAM, then use the saved map to localize and navigate the robot with Nav2, and finally send a list of goals to Nav2 from a C++ node.
 
 Each step uses a terminal on the robot. Connect to the robot from the lab PC with ssh. Use tmux so that several terminals can share the same ssh connection: `Ctrl+B` then `C` opens a new window, and `Ctrl+B` then `N` moves to the next one.
 
@@ -104,21 +104,54 @@ Use the 2D Goal Pose button to send the robot to a point on the map. Click the g
 
 To see how Nav2 keeps the robot away from obstacles, add two more Map displays, one on `/global_costmap/costmap` and one on `/local_costmap/costmap`, with the Color Scheme set to costmap and the Durability Policy set to Transient Local. The colored band around each obstacle is the area the robot's center must stay out of.
 
-Next, send goals from a C++ node instead of RViz. The `goal_sender` node in the `qbot_nav_goals` package drives the robot through a list of goals. It publishes each goal on the `/goal_pose` topic, the same topic RViz uses, and waits for Nav2 to report that the goal was reached before it sends the next one.
+### Part 3 - Sending goals with goal_sender
 
-The goals are listed near the top of `goal_sender.cpp`. Each goal is `{x, y, yaw}`: the position on the map in meters, and the heading in radians.
+In Part 2 the goals were set by clicking in RViz. In this part a C++ node sends the goals instead. The `goal_sender` node in the `qbot_nav_goals` package drives the robot through a list of goal points, one after another.
+
+Leave the navigation launch file and RViz from Part 2 running, and make sure the robot is localized (the laser scan lines up with the walls of the map).
+
+Open `goal_sender.cpp` and read through it before running it. The code is short and every part is commented.
 
 ```
   nano ~/ros2_ws/src/qbot_platform_ros2/qbot_nav_goals/src/goal_sender.cpp
 ```
 
-To find the coordinates of a point on the map, open a new terminal on the robot and print the points clicked in RViz.
+The node has three parts.
+
+ - The goal list. Near the top of the file, `goals` is an array of `{x, y, yaw}` values: the position on the map in meters, and the heading in radians (0 points along the map's x axis, 1.57 along y). `NUM_GOALS` is the number of goals in the list.
+ - A publisher on the `/goal_pose` topic. Each goal is sent as a `geometry_msgs/PoseStamped` in the `map` frame. This is the same topic the 2D Goal Pose button uses, and it works like `move_base_simple/goal` in ROS 1. The heading is converted to a quaternion before it is sent.
+ - A subscriber on the `/navigate_to_pose/_action/status` topic. Nav2 publishes the status of each goal here, like `/move_base/status` in ROS 1. When the status of the current goal is SUCCEEDED, the next goal is sent.
+
+Everything runs in a loop in `main()`, twice per second. The loop waits until Nav2 is listening, sends the current goal once, and then waits for Nav2 to report the result. Each goal is only published once, because Nav2 treats every new message on `/goal_pose` as a new goal and restarts its planning. If Nav2 cannot reach a goal (the status is ABORTED or CANCELED), the node skips it and moves on.
+
+The goals in the file drive the robot around a 2 m square centered on the map origin. Run the node with these goals first.
+
+```
+  ros2 run qbot_nav_goals goal_sender
+```
+
+The node prints "Sent goal 1 of 4" as it sends the first goal, "Reached goal 1" when Nav2 reports success, and so on, then "Finished all goals." when the list is done. Watch the robot and the planned path in RViz while it runs.
+
+Stopping the goal sender with `Ctrl+C` does not stop the robot, because Nav2 keeps driving to the last goal it was sent. To stop the robot, press `Ctrl+C` in the terminal running the launch file.
+
+Next, choose your own goals. Open a new terminal on the robot and print the points clicked in RViz.
 
 ```
   ros2 topic echo /clicked_point
 ```
 
-Use the Publish Point button in RViz and click a point on the map. Its x and y are printed in the terminal. Pick goals in open space, at least 0.5 m away from walls and furniture. Edit the goal list in `goal_sender.cpp`, and set `NUM_GOALS` to the number of goals.
+Use the Publish Point button in RViz and click a point on the map. Its x and y are printed in the terminal. Pick goals in open space, at least 0.5 m away from walls and furniture, and avoid the unknown (grey) parts of the map. Write down each point and the heading the robot should have when it arrives.
+
+Edit the goal list in `goal_sender.cpp`. For example, a list of three goals looks like this.
+
+```
+  const int NUM_GOALS = 3;
+  double goals[NUM_GOALS][3] = {
+    { 1.0, -1.0,  1.57},
+    { 1.0,  1.0,  3.14},
+    {-1.0,  1.0, -1.57},
+  };
+```
 
 Rebuild the package after every change to the goals.
 
@@ -130,13 +163,11 @@ Rebuild the package after every change to the goals.
   colcon build --packages-select qbot_nav_goals
 ```
 
-Make sure the robot is localized (the laser scan lines up with the map), then start the goal sender.
+Run the goal sender again with your goals.
 
 ```
   ros2 run qbot_nav_goals goal_sender
 ```
-
-The node prints each goal as it is sent, and "Reached goal" as each one is reached. If Nav2 cannot reach a goal, the node skips it and moves on. Stopping the goal sender with `Ctrl+C` does not stop the robot, because Nav2 keeps driving to the last goal it was sent. To stop the robot, press `Ctrl+C` in the terminal running the launch file.
 
 ## Summary of commands
 
