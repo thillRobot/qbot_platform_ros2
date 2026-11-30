@@ -154,7 +154,7 @@ controller_server:
         enabled: true
         cost_power: 1
         cost_weight: 3.0
-        threshold_to_consider: 0.5
+        threshold_to_consider: 0.25  # = xy_goal_tolerance: reach the spot first, then turn
       PreferForwardCritic:
         enabled: false
         cost_power: 1
