@@ -6,16 +6,20 @@ ROS Assignment N - Complete Tutorial N: QBot Platform Mapping and Navigation
 
 ## Tutorial
 
-Build a map of the room with the QBot Platform, navigate on the saved map with Nav2, and send goals to Nav2 from a C++ node. RViz runs on your virtual machine (VM); everything else runs on the robot.
+Build a map of the room with the QBot Platform, navigate on the saved map with Nav2, and send goals to Nav2 from a C++ node. RViz runs on the lab PC; everything else runs on the robot.
 
 ### Setup
 
-Set the VM's network adapter to Bridged in VMware (NAT will not work), and use Ubuntu 22.04 with ROS 2 Humble.
+Log in to the lab PC as `student`.
 
-On the VM, clone the repository and build the `qbot_rviz` package. Only `qbot_rviz` is built on the VM; the other packages need libraries that are only on the robot.
+Clone the repository and build the `qbot_rviz` package. Only `qbot_rviz` is built on the PC; the other packages need libraries that are only on the robot.
 
 ```
-  cd ~/ros2_ws/src
+  source /opt/ros/humble/setup.bash
+```
+
+```
+  mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
 ```
 
 ```
@@ -26,7 +30,7 @@ On the VM, clone the repository and build the `qbot_rviz` package. Only `qbot_rv
   cd ~/ros2_ws && colcon build --packages-select qbot_rviz
 ```
 
-The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the VM needs the robot's IP address. Copy the Fast DDS profile and put your robot's IP in it.
+The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the PC needs the robot's IP address. Copy the Fast DDS profile and put your robot's IP in it.
 
 ```
   cp ~/ros2_ws/src/qbot_platform_ros2/qbot_rviz/config/fastdds_qbot.xml ~/fastdds_qbot.xml
@@ -34,6 +38,12 @@ The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the VM need
 
 ```
   sed -i 's/ROBOT_IP/<robot-ip>/' ~/fastdds_qbot.xml
+```
+
+Add these settings to `~/.bashrc` so every new terminal has them.
+
+```
+  echo 'source /opt/ros/humble/setup.bash' >> ~/.bashrc
 ```
 
 ```
@@ -62,7 +72,7 @@ On the robot, start the driver, lidar and Cartographer. Where the robot is now b
   ros2 launch qbot_hardware qbot_platform_cartographer_launch.py
 ```
 
-On the VM, open RViz.
+On the PC, open RViz.
 
 ```
   ros2 launch qbot_rviz qbot_rviz_launch.py
@@ -94,7 +104,7 @@ On the robot, start the driver, the saved map, AMCL and Nav2. The robot will mov
   ros2 launch qbot_hardware qbot_platform_map_localization_launch.py map:=$HOME/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map.yaml
 ```
 
-On the VM, open RViz. The saved map and the laser scan should appear.
+On the PC, open RViz. The saved map and the laser scan should appear.
 
 ```
   ros2 launch qbot_rviz qbot_rviz_launch.py
