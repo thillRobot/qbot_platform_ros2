@@ -62,6 +62,8 @@ Connect to the robot with ssh, using the password from your instructor. Use tmux
   ssh nvidia@<robot-ip>
 ```
 
+The first time you connect, ssh asks `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Type `yes` and press Enter.
+
 Stop ROS programs with `Ctrl+C`, never `Ctrl+Z`. `Ctrl+Z` only pauses a program, and a paused driver blocks the next launch.
 
 ### Part 1 - Map generation with Cartographer SLAM
