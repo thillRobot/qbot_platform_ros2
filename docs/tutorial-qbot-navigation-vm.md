@@ -10,6 +10,8 @@ Build a map of the room with the QBot Platform, navigate on the saved map with N
 
 ### Setup
 
+#### Build RViz on the VM
+
 Set the VM's network adapter to Bridged in VMware (NAT will not work), and use Ubuntu 22.04 with ROS 2 Humble.
 
 On the VM, clone the repository and build the `qbot_rviz` package. Only `qbot_rviz` is built on the VM; the other packages need libraries that are only on the robot.
@@ -26,6 +28,8 @@ On the VM, clone the repository and build the `qbot_rviz` package. Only `qbot_rv
   cd ~/ros2_ws && colcon build --packages-select qbot_rviz
 ```
 
+#### Point the VM at your robot
+
 The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the VM needs the robot's IP address. Copy the Fast DDS profile and put your robot's IP in it.
 
 ```
@@ -34,6 +38,12 @@ The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the VM need
 
 ```
   sed -i 's/ROBOT_IP/<robot-ip>/' ~/fastdds_qbot.xml
+```
+
+Check the profile. The second address must be your robot's IP, not `ROBOT_IP`.
+
+```
+  grep address ~/fastdds_qbot.xml
 ```
 
 ```
@@ -52,19 +62,27 @@ Each robot has its own ROS domain ID so the robots do not mix. Use your robot's 
 
 Open a new terminal so these settings take effect.
 
-To switch to a different robot later, put the new robot's IP in a fresh copy of the profile, change the domain ID in `~/.bashrc`, and open a new terminal.
+#### Switching robots
+
+Only do this if you move to a different robot. Run the whole first command; it copies a fresh profile and puts the new robot's IP in it.
+
+**Warning:** copying the profile without the `sed` part leaves `ROBOT_IP` in the profile, and the VM will not see any robot.
 
 ```
-  cp ~/ros2_ws/src/qbot_platform_ros2/qbot_rviz/config/fastdds_qbot.xml ~/fastdds_qbot.xml
-```
-
-```
-  sed -i 's/ROBOT_IP/<robot-ip>/' ~/fastdds_qbot.xml
+  cp ~/ros2_ws/src/qbot_platform_ros2/qbot_rviz/config/fastdds_qbot.xml ~/fastdds_qbot.xml && sed -i 's/ROBOT_IP/<robot-ip>/' ~/fastdds_qbot.xml
 ```
 
 ```
   sed -i 's/ROS_DOMAIN_ID=.*/ROS_DOMAIN_ID=<domain-id>/' ~/.bashrc
 ```
+
+Check both, then open a new terminal and run `ros2 daemon stop`.
+
+```
+  grep address ~/fastdds_qbot.xml && grep ROS_DOMAIN_ID ~/.bashrc
+```
+
+#### Log in to the robot
 
 Connect to the robot with ssh, using the password from your instructor. Use tmux on the robot to open more terminals: `Ctrl+B` then `C` opens a window, `Ctrl+B` then `N` switches windows.
 
@@ -82,7 +100,7 @@ Check that the robot uses the same domain ID as the PC.
 
 Stop ROS programs with `Ctrl+C`, never `Ctrl+Z`. `Ctrl+Z` only pauses a program, and a paused driver blocks the next launch.
 
-### Part 1 - Map generation with Cartographer SLAM
+### Part 1 - Mapping (Cartographer SLAM)
 
 On the robot, start the driver, lidar and Cartographer. Where the robot is now becomes the map origin (0, 0).
 
@@ -114,7 +132,7 @@ This saves `my_map.pgm` and `my_map.yaml`. Keep `--free` below 0.196; with the d
 
 Stop the keyboard node and Cartographer with `Ctrl+C`.
 
-### Part 2 - Navigation with generated map
+### Part 2 - Navigation (Nav2 with the saved map)
 
 On the robot, start the driver, the saved map, AMCL and Nav2. The robot will move on its own in this part; stay close, and press `Ctrl+C` here to stop it.
 
@@ -134,7 +152,7 @@ Click 2D Goal Pose and set a goal. Nav2 plans a path and drives there slowly.
 
 Optional displays (Add > By topic): `/plan` (Path), `/particle_cloud` (ParticleCloud, Reliability Best Effort), and `/global_costmap/costmap` and `/local_costmap/costmap` (Map, Color Scheme costmap, Durability Transient Local).
 
-### Part 3 - Sending goals with goal_sender
+### Part 3 - Sending goals (goal_sender)
 
 Keep Part 2 running with the robot localized. The `goal_sender` node in `qbot_nav_goals` drives the robot through a list of goals.
 
