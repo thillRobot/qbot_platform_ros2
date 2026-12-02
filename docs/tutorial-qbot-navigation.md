@@ -10,9 +10,17 @@ Build a map of the room with the QBot Platform, navigate on the saved map with N
 
 ### Setup
 
-#### Build RViz on the PC
+#### Start clean
 
-Log in to the lab PC as `student`.
+Log in to the lab PC as `student`. The account is shared, so first remove what the last group left: their workspaces, their Fast DDS profile and their `~/.bashrc` changes. Your files in Desktop, Documents and Pictures are not touched.
+
+```
+  rm -rf ~/ros2_ws ~/ros2_ws_* ~/fastdds_qbot.xml && cp /etc/skel/.bashrc ~/.bashrc
+```
+
+Close this terminal and open a new one.
+
+#### Build RViz on the PC
 
 Clone the repository and build the `qbot_rviz` package. Only `qbot_rviz` is built on the PC; the other packages need libraries that are only on the robot.
 
