@@ -33,13 +33,12 @@ MAP_BUILDER.use_trajectory_builder_2d = true
 MAP_BUILDER.num_background_threads = 1
 
 TRAJECTORY_BUILDER_2D.min_range = 0.12
-TRAJECTORY_BUILDER_2D.max_range = 3.5
 TRAJECTORY_BUILDER_2D.missing_data_ray_length = 2
 TRAJECTORY_BUILDER_2D.use_imu_data = true  -- /qbot_imu, frame imu (static TF from base_link)
-TRAJECTORY_BUILDER_2D.max_range = 6
+TRAJECTORY_BUILDER_2D.max_range = 4  -- ignore lidar points farther than 4 m
 TRAJECTORY_BUILDER_2D.num_accumulated_range_data = 1
-TRAJECTORY_BUILDER_2D.adaptive_voxel_filter.max_range = 6
-TRAJECTORY_BUILDER_2D.loop_closure_adaptive_voxel_filter.max_range = 6
+TRAJECTORY_BUILDER_2D.adaptive_voxel_filter.max_range = 4
+TRAJECTORY_BUILDER_2D.loop_closure_adaptive_voxel_filter.max_range = 4
 
 TRAJECTORY_BUILDER_2D.submaps.num_range_data = 35  -- was 1 (new submap every scan)
 

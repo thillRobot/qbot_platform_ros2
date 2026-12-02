@@ -40,6 +40,12 @@ The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the VM need
   echo 'export FASTRTPS_DEFAULT_PROFILES_FILE=$HOME/fastdds_qbot.xml' >> ~/.bashrc
 ```
 
+Each robot has its own ROS domain ID so the robots do not mix. Use your robot's domain ID from your instructor.
+
+```
+  echo 'export ROS_DOMAIN_ID=<domain-id>' >> ~/.bashrc
+```
+
 ```
   echo 'source ~/ros2_ws/install/setup.bash' >> ~/.bashrc
 ```
@@ -53,6 +59,12 @@ Connect to the robot with ssh, using the password from your instructor. Use tmux
 ```
 
 The first time you connect, ssh asks `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Type `yes` and press Enter.
+
+Check that the robot uses the same domain ID as the PC.
+
+```
+  echo $ROS_DOMAIN_ID
+```
 
 Stop ROS programs with `Ctrl+C`, never `Ctrl+Z`. `Ctrl+Z` only pauses a program, and a paused driver blocks the next launch.
 
