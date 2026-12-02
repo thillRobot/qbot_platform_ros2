@@ -52,6 +52,20 @@ Each robot has its own ROS domain ID so the robots do not mix. Use your robot's 
 
 Open a new terminal so these settings take effect.
 
+To switch to a different robot later, put the new robot's IP in a fresh copy of the profile, change the domain ID in `~/.bashrc`, and open a new terminal.
+
+```
+  cp ~/ros2_ws/src/qbot_platform_ros2/qbot_rviz/config/fastdds_qbot.xml ~/fastdds_qbot.xml
+```
+
+```
+  sed -i 's/ROBOT_IP/<robot-ip>/' ~/fastdds_qbot.xml
+```
+
+```
+  sed -i 's/ROS_DOMAIN_ID=.*/ROS_DOMAIN_ID=<domain-id>/' ~/.bashrc
+```
+
 Connect to the robot with ssh, using the password from your instructor. Use tmux on the robot to open more terminals: `Ctrl+B` then `C` opens a window, `Ctrl+B` then `N` switches windows.
 
 ```
