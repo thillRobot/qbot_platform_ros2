@@ -10,6 +10,8 @@ Build a map of the room with the QBot Platform, navigate on the saved map with N
 
 ### Setup
 
+**Until *Log in to the robot*, run every command in a terminal on the PC, not in an ssh window to the robot.** The robot is already set up; running these there breaks it.
+
 #### Start clean
 
 Log in to the lab PC as `student`. The account is shared, so first remove what the last group left: their workspaces, their Fast DDS profile and their `~/.bashrc` changes. Your files in Desktop, Documents and Pictures are not touched.
@@ -41,6 +43,8 @@ Clone the repository and build the `qbot_rviz` package. Only `qbot_rviz` is buil
 ```
 
 #### Point the PC at your robot
+
+These commands are for the PC only.
 
 The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the PC needs the robot's IP address. Copy the Fast DDS profile and put your robot's IP in it.
 

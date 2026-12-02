@@ -10,6 +10,8 @@ Build a map of the room with the QBot Platform, navigate on the saved map with N
 
 ### Setup
 
+**Until *Log in to the robot*, run every command in a terminal on the VM, not in an ssh window to the robot.** The robot is already set up; running these there breaks it.
+
 #### Build RViz on the VM
 
 Set the VM's network adapter to Bridged in VMware (NAT will not work), and use Ubuntu 22.04 with ROS 2 Humble.
@@ -29,6 +31,8 @@ On the VM, clone the repository and build the `qbot_rviz` package. Only `qbot_rv
 ```
 
 #### Point the VM at your robot
+
+These commands are for the VM only.
 
 The lab Wi-Fi blocks the automatic discovery ROS 2 normally uses, so the VM needs the robot's IP address. Copy the Fast DDS profile and put your robot's IP in it.
 
