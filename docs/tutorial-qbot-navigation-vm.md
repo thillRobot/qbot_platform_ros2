@@ -112,6 +112,8 @@ On the robot, start the driver, lidar and Cartographer. Where the robot is now b
   ros2 launch qbot_hardware qbot_platform_cartographer_launch.py
 ```
 
+Cartographer uses the wheel odometry, the IMU and lidar points up to 8 m away, with loop closure on (`qbot_hardware/config/qbot_platform_2d.lua`). Loop closure is what keeps walls from coming out doubled: when the robot comes back to a place it has already mapped, Cartographer matches the two and corrects the drift.
+
 On the VM, open RViz.
 
 ```
@@ -124,15 +126,15 @@ In a new robot terminal, start the keyboard node. This is `teleop_twist_keyboard
   ros2 run qbot_hardware qbot_teleop_keyboard.py
 ```
 
-Drive slowly around the room, turning slowly, and finish near the start.
+Drive slowly around the room, turning slowly. Go around the room twice, then finish where you started, facing the same way. The second lap gives loop closure places to match. In RViz the map may shift or straighten slightly when a loop closes; that is the correction, not an error.
 
-When the map is complete, stop the robot (`k`) and save the map from another robot terminal, with Cartographer still running.
+When the map is complete, stop the robot (`k`) and wait until the map in RViz stops changing. Then save the map from another robot terminal, with Cartographer still running.
 
 ```
-  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map --occ 0.65 --free 0.19
+  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map --occ 0.65 --free 0.19 --ros-args -p save_map_timeout:=10.0
 ```
 
-This saves `my_map.pgm` and `my_map.yaml`. Keep `--free` below 0.196; with the default 0.25, unexplored areas load as free space.
+This saves `my_map.pgm` and `my_map.yaml`. Keep `--free` below 0.196; with the default 0.25, unexplored areas load as free space. `save_map_timeout` gives the saver 10 seconds to receive the map instead of 2.
 
 Stop the keyboard node and Cartographer with `Ctrl+C`.
 
@@ -220,7 +222,7 @@ Rebuild and run again.
 ```
 
 ```
-  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map --occ 0.65 --free 0.19
+  ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/qbot_platform_ros2/qbot_hardware/maps/my_map --occ 0.65 --free 0.19 --ros-args -p save_map_timeout:=10.0
 ```
 
 ```
