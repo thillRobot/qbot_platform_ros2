@@ -304,7 +304,9 @@ would not be sent on the /scan message.";
                 msgs.header.stamp = currentScanTime;
                 msgs.angle_min = measurements[0].heading;
                 msgs.angle_max = measurements[result - 1].heading;
-                msgs.angle_increment = msgs.angle_max / result;
+                // N points from angle_min to angle_max have N-1 gaps between them.
+                // (Was angle_max / N, which made tools like RTAB-Map count 1681 angles for 1680 ranges.)
+                msgs.angle_increment = (msgs.angle_max - msgs.angle_min) / (result - 1);
                 msgs.time_increment = (1.0 / publish_rate) / result;
                 msgs.scan_time = currentScanTime.seconds() - previousScanTime.seconds();
 
