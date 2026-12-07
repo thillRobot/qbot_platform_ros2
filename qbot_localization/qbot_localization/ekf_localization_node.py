@@ -6,11 +6,17 @@ from rclpy.executors import ExternalShutdownException
 from sensor_msgs.msg import LaserScan, Imu
 from geometry_msgs.msg import PoseStamped, TransformStamped, TwistStamped
 from nav_msgs.msg import Odometry
-from tf_transformations import quaternion_from_euler
 from tf2_ros import TransformBroadcaster
 from std_srvs.srv import Trigger
 
 import numpy as np
+
+
+def quaternion_from_euler(roll, pitch, yaw):
+    """[x, y, z, w] quaternion for a planar pose (roll and pitch must be 0).
+    Replaces tf_transformations, which is not installed on the QBot Platform."""
+    assert roll == 0 and pitch == 0
+    return [0.0, 0.0, np.sin(yaw / 2.0), np.cos(yaw / 2.0)]
 
 try:
     from quanser.common import Timeout
