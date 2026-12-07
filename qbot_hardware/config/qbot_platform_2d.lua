@@ -35,10 +35,10 @@ MAP_BUILDER.num_background_threads = 1
 TRAJECTORY_BUILDER_2D.min_range = 0.12
 TRAJECTORY_BUILDER_2D.missing_data_ray_length = 2
 TRAJECTORY_BUILDER_2D.use_imu_data = true  -- /qbot_imu, frame imu (static TF from base_link)
-TRAJECTORY_BUILDER_2D.max_range = 4  -- ignore lidar points farther than 4 m
+TRAJECTORY_BUILDER_2D.max_range = 8  -- ignore lidar points farther than 8 m (was 4: dropped 66% of returns in the lab, 2026-12-07)
 TRAJECTORY_BUILDER_2D.num_accumulated_range_data = 1
-TRAJECTORY_BUILDER_2D.adaptive_voxel_filter.max_range = 4
-TRAJECTORY_BUILDER_2D.loop_closure_adaptive_voxel_filter.max_range = 4
+TRAJECTORY_BUILDER_2D.adaptive_voxel_filter.max_range = 8
+TRAJECTORY_BUILDER_2D.loop_closure_adaptive_voxel_filter.max_range = 8
 
 TRAJECTORY_BUILDER_2D.submaps.num_range_data = 35  -- was 1 (new submap every scan)
 
@@ -55,7 +55,7 @@ TRAJECTORY_BUILDER_2D.real_time_correlative_scan_matcher.translation_delta_cost_
 TRAJECTORY_BUILDER_2D.real_time_correlative_scan_matcher.rotation_delta_cost_weight = 1e-1
 
 
-POSE_GRAPH.optimize_every_n_nodes = 0
+POSE_GRAPH.optimize_every_n_nodes = 35  -- loop closure on (was 0: off, which left doubled walls)
 POSE_GRAPH.constraint_builder.min_score = 0.65
 POSE_GRAPH.constraint_builder.log_matches = false
 POSE_GRAPH.constraint_builder.fast_correlative_scan_matcher.linear_search_window = 15.0
