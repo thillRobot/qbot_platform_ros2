@@ -31,7 +31,7 @@ class EkfLocalizationNode(Node):
         self.scan_topic = self.get_parameter('scan_topic').get_parameter_value().string_value
         self.declare_parameter('speed_topic', '/qbot_speed_feedback')
         self.speed_topic = self.get_parameter('speed_topic').get_parameter_value().string_value
-        self.declare_parameter('imu_topic', 'imu')
+        self.declare_parameter('imu_topic', 'qbot_imu')  # the driver publishes the IMU on qbot_imu
         self.imu_topic = self.get_parameter('imu_topic').get_parameter_value().string_value
         self.declare_parameter('pose_topic', 'pose_estimate')
         self.pose_topic = self.get_parameter('pose_topic').get_parameter_value().string_value
@@ -59,8 +59,10 @@ class EkfLocalizationNode(Node):
         self.rt_input = np.zeros(847, dtype=np.float64)
         # RT model output: [x, y, yaw]
         self.rt_output_size = 3
+        self.declare_parameter('rt_stream_uri', 'tcpip://localhost:18999')
+        self.rt_stream_uri = self.get_parameter('rt_stream_uri').get_parameter_value().string_value
         self.rt_stream = BasicStream(
-            'tcpip://localhost:18999',
+            self.rt_stream_uri,
             agent='C',
             sendBufferSize=8192,
             recvBufferSize=2048,

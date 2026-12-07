@@ -55,7 +55,7 @@ Subscribes:
 |---|---|---|
 | `scan_topic` | `scan` | `sensor_msgs/LaserScan` |
 | `speed_topic` | `/qbot_speed_feedback` | `geometry_msgs/TwistStamped` |
-| `imu_topic` | `imu` | `sensor_msgs/Imu` |
+| `imu_topic` | `qbot_imu` | `sensor_msgs/Imu` |
 
 Publishes:
 | Topic (param) | Default | Type | Gated by |
@@ -75,7 +75,8 @@ Parameters:
 | `init_pose` | `[0.0, 0.0, 0.0]` | Initial pose estimate (x, y, theta) |
 | `scan_topic` | `scan` | Input lidar scan topic |
 | `speed_topic` | `/qbot_speed_feedback` | Input wheel speed feedback topic |
-| `imu_topic` | `imu` | Input IMU topic |
+| `imu_topic` | `qbot_imu` | Input IMU topic |
+| `rt_stream_uri` | `tcpip://localhost:18999` | Stream URI of the `ekf_scan_match` RT model |
 | `pose_topic` | `pose_estimate` | Output fused pose topic |
 | `odom_topic` | `odom` | Output odometry topic |
 | `scan_decimation` | `4` | Lidar downsampling factor |

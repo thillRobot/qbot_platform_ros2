@@ -76,6 +76,7 @@ See each package's README for the full list of nodes, topics, parameters, and la
 ## Guides
 
 - [Running RL mapless navigation](./docs/rl_mapless_navigation.md): run a trained RL navigation policy on the physical QBot Platform or in QLabs, from prerequisites to sending a goal.
+- [Mapping test: wheel odometry vs EKF odometry](./docs/ekf_vs_wheel_mapping.md): record one drive and build a Cartographer map from it with each odometry source.
 
 ## Known Limitations / Operational Notes
 

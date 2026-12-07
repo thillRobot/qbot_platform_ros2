@@ -45,7 +45,7 @@ def generate_launch_description():
         DeclareLaunchArgument('scan_tf_pub', default_value='false'),
         DeclareLaunchArgument('init_pose', default_value='[0.0, 0.0, 0.0]'),
         DeclareLaunchArgument('speed_topic', default_value='/qbot_speed_feedback'),
-        DeclareLaunchArgument('imu_topic', default_value='imu'),
+        DeclareLaunchArgument('imu_topic', default_value='qbot_imu'),
         DeclareLaunchArgument('rt_stream_uri', default_value='tcpip://localhost:18999'),
     ]
 
